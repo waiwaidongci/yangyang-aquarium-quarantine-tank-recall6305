@@ -134,3 +134,95 @@ Content-Type: application/json
     }
   ]
 }
+
+###
+
+# 异常交接簿：连续两班超额，第二班开出复核案号
+POST {{base}}/v1/actions/record-patrol-sheet
+Content-Type: application/json
+
+{
+  "sheet_id": "patrol-TA-001",
+  "tank": "tank-alpha",
+  "shift_no": 1,
+  "observed": 10,
+  "recorded_at": 1796847400
+}
+
+###
+
+POST {{base}}/v1/actions/record-patrol-sheet
+Content-Type: application/json
+
+{
+  "sheet_id": "patrol-TA-002",
+  "tank": "tank-alpha",
+  "shift_no": 2,
+  "observed": 10,
+  "recorded_at": 1796847700
+}
+
+###
+
+# 按缸和班次查当时的复核案号
+POST {{base}}/v1/actions/find-handover-case
+Content-Type: application/json
+
+{
+  "tank": "tank-alpha",
+  "shift_no": 2
+}
+
+###
+
+# 领班就一批未结案一次性出票；发不出时返回 cannot_issue 且不落批号
+POST {{base}}/v1/actions/open-review-batch
+Content-Type: application/json
+
+{
+  "created_at": 1796848000,
+  "cases": [
+    {"case_no": "RC-0001"}
+  ],
+  "slots": [
+    {"slot": "am", "capacity": 1},
+    {"slot": "pm", "capacity": 1}
+  ],
+  "roster": [
+    {
+      "person": "jia",
+      "can_tanks": ["tank-alpha"],
+      "available_slots": ["am", "pm"],
+      "ticket_preferences": ["tank_choice", "slot_choice", "flex"]
+    }
+  ]
+}
+
+###
+
+# 挑缸票到场报选项，值班室补时段
+POST {{base}}/v1/actions/redeem-review-ticket
+Content-Type: application/json
+
+{
+  "ticket_no": "RB-0001-T01",
+  "chosen_case": "RC-0001"
+}
+
+###
+
+# 晚到换班记录后只更正未签收者，已签收者照原样冻结
+POST {{base}}/v1/actions/amend-review-batch
+Content-Type: application/json
+
+{
+  "batch_no": "RB-0001",
+  "roster": [
+    {
+      "person": "jia",
+      "can_tanks": ["tank-alpha"],
+      "available_slots": ["pm"],
+      "ticket_preferences": ["flex"]
+    }
+  ]
+}

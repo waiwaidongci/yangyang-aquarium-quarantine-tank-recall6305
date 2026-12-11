@@ -47,6 +47,8 @@ service/             业务服务包
     inventory.py       Compile source rows into immutable releases and activate them conditionally.
     observations.py    Ingest ordered, immutable snapshots of measurements made during one operation.
     tank_matching.py   Assign externally classified aquarium holding requests to independent tank circuits.
+    review_tickets.py  Adversarial robustness game that keeps every printed review ticket redeemable.
+    reviews.py         Handover ledger for over-limit patrols and sign-off split for review ticket batches.
     workflow.py        Connect measured operation evidence to incident reports and live decisions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入
